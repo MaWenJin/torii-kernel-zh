@@ -27,6 +27,14 @@ texts as `torii-licenses.zip`.
 | PocketNES (NES), after Loopy and FluBBa | Dwedit; no notice in the source | none stated (Open points) | `emulators/`: a pinned commit and our patch |
 | newlib and GCC's runtime, from devkitARM r54 | their authors | BSD-style; GCC Runtime Library Exception | devkitARM |
 
+The Simplified Chinese language pack (`zh-CN.lng`) embeds common-character
+subsets of WenQuanYi Bitmap Song 0.9.9.8 for its body and heading glyphs:
+© 2004-2010, WenQuanYi Project Board of Trustees and Qianqian Fang; GPL 2 with
+font embedding exception (`assets/fonts/wenquanyi/LICENSE.txt`,
+`licenses/GPL-2.0.txt`). The subsets are cut from the BDFs in
+[larryli/u8g2_wqy](https://github.com/larryli/u8g2_wqy) with
+`tools/font.py`'s `subset_bdf`; see `assets/fonts/wenquanyi/README.md`.
+
 ## Never bundled
 
 Used on the user's machine or card, never committed or released:
