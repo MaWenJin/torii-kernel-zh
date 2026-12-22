@@ -11,6 +11,10 @@
 </p>
 
 <p align="center">
+  <a href="README.zh-CN.md">简体中文说明</a>
+</p>
+
+<p align="center">
   <a href="https://github.com/ErikBavenstrand/torii-kernel/releases/latest"><img src="https://img.shields.io/github/v/release/ErikBavenstrand/torii-kernel?label=release" alt="Latest release"></a>
   <a href="https://github.com/ErikBavenstrand/torii-kernel/releases"><img src="https://img.shields.io/github/downloads/ErikBavenstrand/torii-kernel/total" alt="Downloads"></a>
   <a href="https://github.com/ErikBavenstrand/torii-kernel/actions/workflows/ci.yml"><img src="https://github.com/ErikBavenstrand/torii-kernel/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
@@ -113,8 +117,9 @@ every game.
   screenshots, reset and sleep.
 - **Golden cheat sets**, a work in progress: hand-made cheat files that go
   further than the usual lists.
-- **Languages.** English and Swedish, switched live, with packs anyone can
-  make. File names show in Latin, Greek, Cyrillic and Vietnamese scripts.
+- **Languages.** English, Swedish and Simplified Chinese, switched live, with
+  packs anyone can make. File names show in Latin, Greek, Cyrillic and
+  Vietnamese scripts.
 - **GB, GBC and NES built in**, with save slots and cheats.
 
 ## Install
@@ -453,6 +458,11 @@ Latin, Greek, Cyrillic and Vietnamese are built in.
 |---|---|
 | English | Built into the kernel |
 | Svenska (Swedish) | `sv.lng` in `torii-lang.zip`, complete |
+| 简体中文 (Simplified Chinese) | `zh-CN.lng` in `torii-lang.zip`, complete, with its own WenQuanYi Bitmap Song font |
+
+The Simplified Chinese pack embeds a font covering its interface text plus
+GB2312's level-1 common Hanzi and punctuation, so common Chinese game and file
+names render with it too. Characters outside that set still show as boxes.
 
 Anything a pack lacks shows in English, so a partial translation is still
 usable.
@@ -476,14 +486,16 @@ shows in English.
 1. Copy [`lang/en.ini`](lang/en.ini) to `lang/<code>.ini` (`de`, `pt-BR`...),
    and set `code` and `name` under `[meta]`.
 2. Translate each text after its `=`. Keep `{1}`-`{9}`, `\n` and the
-   `.one`/`.other` pairs as they are. [`lang/sv.ini`](lang/sv.ini) is a
-   finished example, and the top of [`tools/lang.py`](tools/lang.py) explains
-   the format.
+   `.one`/`.other` pairs as they are. [`lang/sv.ini`](lang/sv.ini) and
+   [`lang/zh-CN.ini`](lang/zh-CN.ini) are finished examples, and the top of
+   [`tools/lang.py`](tools/lang.py) explains the format.
 3. Run `just lang` to check it and build `dist/lang/<code>.lng`.
 4. Copy the pack to `/torii/lang` and look at every screen. Text that runs too
    long is cut with "...".
 
-A pack can also bring a font for a script the menu doesn't cover.
+A pack can also bring a font for a script the menu doesn't cover;
+[`assets/fonts/wenquanyi/README.md`](assets/fonts/wenquanyi/README.md) shows
+how the Chinese pack subsets and names its body and heading fonts.
 
 </details>
 
@@ -675,8 +687,8 @@ with your logs, your cart's board from Info → About, and what you did.
 
 Bug reports and fixes are welcome: open an issue first for anything bigger
 than a small fix, so we can agree on it before you spend the time. The menu
-ships in English and Swedish for now; you can make a pack for your own
-language with the guide above.
+ships in English, Swedish and Simplified Chinese; you can make a pack for your
+own language with the guide above.
 
 ## PC tools
 

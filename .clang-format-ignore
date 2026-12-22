@@ -7,6 +7,7 @@ source/engine/font_heading.c
 source/engine/font_extra.c
 # Generated tables, written as their tool writes them.
 source/engine/ease_lut.c
+source/gbk936.c
 tests/kernel/asset_data.c
 source/ui/art_data.c
 source/ui/art_ids.h

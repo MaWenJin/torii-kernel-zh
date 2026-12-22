@@ -1,7 +1,8 @@
 // The language packs on the cart (lang.h): found in /torii/lang at boot,
 // checked whole in pReadCache (READCACHE_LANG), and read by S() in PSRAM
-// (PSRAM_LANG_BASE). A launch keeps its own strings in the row cache's
-// room meanwhile, and the menu loads the pack again if the launch comes back.
+// (PSRAM_LANG_BASE). A launch keeps its own strings and a small script font
+// in the row cache's room meanwhile, and the menu loads the pack again if
+// the launch comes back.
 #include <string.h>
 
 #include "lang.h"
@@ -26,11 +27,19 @@ _Static_assert(PSRAM_LANG_FONT_BASE + SCRIPT_MAX == PSRAM_WINDOW + PSRAM_WINDOW_
 _Static_assert(SCRIPT_MAX % READCACHE_LANG_SIZE == 0 || SCRIPT_MAX > READCACHE_LANG_SIZE,
 	       "script fonts load in pieces");
 _Static_assert(LANG_LAUNCH_MAX <= ROW_CACHE_BYTES, "the launch's strings fit the row cache's room");
+// A launch's strings start at the room's left and its small script font
+// starts after these bytes: the worst case LANG_LAUNCH_MAX plus the offset
+// table fits, leaving the rest for the font.
+#define LAUNCH_STRINGS_ROOM 0x2200u
+#define LAUNCH_FONT_ROOM (ROW_CACHE_BYTES - LAUNCH_STRINGS_ROOM)
+_Static_assert(2 * STR_LAUNCH_END + LANG_LAUNCH_MAX <= LAUNCH_STRINGS_ROOM,
+	       "the launch's strings fit before its script font");
 
 static struct {
 	u8 current;  // lang_choice's index in use
 	u8 held;     // a launch's strings are in the row cache's room (lang_before_launch)
 } load EWRAM_BSS;
+static struct script_keep launch_keep EWRAM_BSS;
 
 static void path_of(char *out, u32 room, const char *code)
 {
@@ -222,17 +231,44 @@ void lang_boot(void)
 static void cache_back(void)
 {
 	lang_use(NULL);
+	script_drop();  // its room holds the launch's script font too
 }
 
-void lang_before_launch(void)
+void lang_before_launch(const char *title, const char *display)
 {
-	script_drop();  // the launch fills PSRAM
-	if (!lang_using_pack() || load.held)
+	if (load.held)
 		return;
+	if (!lang_using_pack()) {
+		script_drop();
+		return;
+	}
 	void *room = ui_list_cache_lend(cache_back);
 	load.held = 1;
-	if (!lang_keep_launch(room, ROW_CACHE_BYTES))
+	if (!lang_keep_launch(room, LAUNCH_STRINGS_ROOM)) {
+		script_drop();
 		tlog_error("lang: the launch's strings didn't fit: English");
+		return;
+	}
+	// Keep a small body script font for what the launch draws after PSRAM is
+	// filled: the launch strings, the game's name and its display name.
+	script_keep_init(&launch_keep);
+	for (u32 id = 0; id < STR_LAUNCH_END; id++) {
+		const char *s = S(id);
+		if (s && *s)
+			script_keep_add(&launch_keep, s);
+	}
+	if (title)
+		script_keep_add(&launch_keep, title);
+	if (display)
+		script_keep_add(&launch_keep, display);
+	u8 *font = (u8 *)room + LAUNCH_STRINGS_ROOM;
+	u32 bytes = script_keep_blob(&launch_keep, font, LAUNCH_FONT_ROOM);
+	script_drop();  // the launch fills PSRAM: the pack's own font goes
+	if (!bytes || !script_use(font, bytes)) {
+		script_drop();
+		return;
+	}
+	tlog("lang: launch script font, %lu bytes", (unsigned long)bytes);
 }
 
 void lang_poll(void)
@@ -241,6 +277,7 @@ void lang_poll(void)
 		return;
 	u32 i = load.current;
 	tlog("lang: back from a launch");
+	script_drop();  // the launch's script font lives in the row cache's room
 	ui_list_cache_reclaim();
 	lang_switch(i);
 }

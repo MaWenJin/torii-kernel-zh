@@ -6,7 +6,8 @@
 // own (tools/lang.py's `font`), which the loader (lang_load.c) puts in PSRAM
 // (PSRAM_LANG_FONT_BASE) and which then replaces the kernel's: a character it
 // lacks shows the box or folds to Latin-1. A game launch fills PSRAM, so
-// script_drop runs first and goes back to the kernel's glyphs.
+// script_drop runs first and goes back to the kernel's glyphs; the language
+// loader first keeps a small launch subset of the pack's glyphs (lang.h).
 //
 // A script glyph has an index from TORII_FONT_SCRIPT (font.h) on, in the
 // lines text_layout makes and the blitter draws. Its table entry is a
@@ -39,6 +40,18 @@
 #define SCRIPT_HEADER 24
 // The PSRAM a blob has: PSRAM_LANG_FONT_BASE to the window's end (320 KB)
 #define SCRIPT_MAX 0x50000u
+// Code points a launch's small script font keeps: its strings, and the
+// names it draws. A pack with more than this in its launch text keeps the
+// kernel's own glyphs (boxes for those characters) instead.
+#define SCRIPT_KEEP_MAX 768
+
+// The code points a launch needs, sorted and without duplicates. The
+// strings are UTF-8, as everything the menu draws is.
+struct script_keep {
+	u16 cps[SCRIPT_KEEP_MAX];
+	u16 count;
+	u8 full;
+};
 
 // One menu font's script glyphs, all pointers into the blob
 struct torii_script {
@@ -62,6 +75,15 @@ u32 script_blob_size(const u8 *header);
 int script_header_ok(const u8 *header);
 // Drops a pack's script font: the kernel's own glyphs (font_body_extra) from now on
 void script_drop(void);
+// Initialises keep and adds a UTF-8 string's code points above Latin-1.
+void script_keep_init(struct script_keep *keep);
+void script_keep_add(struct script_keep *keep, const char *s);
+// Builds a one-font (body) blob with the glyphs keep has that the active
+// pack's script font carries. out must be 4-aligned and room bytes long.
+// Returns the blob's bytes, or 0 when there is no active pack font, no
+// glyph is present, or it doesn't fit. The body's glyphs are also the
+// heading font's, moved to its baseline.
+u32 script_keep_blob(const struct script_keep *keep, u8 *out, u32 room);
 
 // The kernel's own script glyphs, in ROM (font_extra.c)
 extern const u32 font_body_extra[];

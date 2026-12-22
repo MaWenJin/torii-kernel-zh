@@ -100,7 +100,7 @@ void test_lang_packs(void)
 	// A launch: its strings stay as PSRAM fills, the rest are English
 	// until the menu loads the pack again
 	CHECK(lang_switch(t1));
-	lang_before_launch();
+	lang_before_launch(NULL, NULL);
 	memset(pack, 0, 0x2000);
 	psram_begin();
 	CHECK(psram_write((void *)PSRAM_LANG_BASE, pack, 0x2000));
@@ -113,7 +113,7 @@ void test_lang_packs(void)
 	// cache: the strings stay. Something that wants the room back (another
 	// borrower here, a list in the menu) takes them away first (English),
 	// and the menu's poll loads the pack again
-	lang_before_launch();
+	lang_before_launch(NULL, NULL);
 	ui_list_cache_clear();
 	CHECK(!strcmp(S(STR_LAUNCH_PATCHING), "Patchar spelet"));
 	ui_list_cache_lend(NULL);

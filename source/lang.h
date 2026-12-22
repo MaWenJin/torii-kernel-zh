@@ -186,9 +186,11 @@ int lang_switch(u32 i);
 u32 lang_current(void);
 // Before a launch fills PSRAM: the launch's strings to RAM
 // (lang_keep_launch), in the row cache's room until the menu runs again, and
-// the pack's script font dropped (script_drop): what the launch draws shows
-// the replacement box for those characters
-void lang_before_launch(void);
+// a small body script font with the glyphs those strings and title/display
+// need. The pack's own script font is dropped (script_drop) as PSRAM fills;
+// characters outside that subset still draw the replacement box. title and
+// display may be NULL.
+void lang_before_launch(const char *title, const char *display);
 // The menu's loop: loads the pack again after a launch that came back
 void lang_poll(void);
 

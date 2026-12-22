@@ -3,6 +3,7 @@
 #include <string.h>
 
 #include "../../source/norlist.h"
+#include "../../source/gbk936.h"
 #include "../kernel/torii_test.h"
 #include "tests.h"
 
@@ -53,6 +54,52 @@ void test_nor_list_copies(void)
 	CHECK_EQ(nor_list_pick(b, b), NOR_COPY_NONE);
 	free(a);
 	free(b);
+}
+
+void test_nor_list_legacy_names(void)
+{
+	CHECK_EQ(gbk936_unicode(0x80), 0x20AC);
+	CHECK_EQ(gbk936_unicode(0xA1A1), 0x3000);
+	CHECK_EQ(gbk936_unicode(0xFFFF), 0);
+
+	// The official EZ-Flash kernel kept these names in CP936/GBK. Torii's
+	// list has UTF-8 names, so old bytes need converting once.
+	static const char gbk_fire[] = "\xBB\xF0\xD1\xE6\xCE\xC6\xD5\xC2.gba";
+	static const char utf_fire[] = "\xE7\x81\xAB\xE7\x84\xB0\xE7\xBA\xB9\xE7\xAB\xA0.gba";
+	static const char gbk_gem[] = "\xB1\xA6\xBF\xC9\xC3\xCE \xC2\xCC\xB1\xA6\xCA\xAF.gba";
+	static const char utf_gem[] = "\xE5\xAE\x9D\xE5\x8F\xAF\xE6\xA2\xA6 \xE7\xBB\xBF\xE5\xAE\x9D\xE7\x9F\xB3.gba";
+	// C2 B7 is both a GBK character and valid two-byte UTF-8 ("路" vs "·").
+	static const char gbk_lu[] = "\xC2\xB7.gba";
+	static const char utf_lu[] = "\xE8\xB7\xAF.gba";
+	static const char ascii[] = "Advance Wars.gba";
+	static const char bad[] = "\xC0.gba";
+	static const char replacement[] = "\xEF\xBF\xBD.gba";
+	u8 entries[NOR_ENTRY_SIZE * 4];
+	char *name = (char *)entries;
+
+	memset(entries, 0, sizeof(entries));
+	memcpy(entries + 0 * NOR_ENTRY_SIZE, gbk_fire, sizeof(gbk_fire));
+	memcpy(entries + 1 * NOR_ENTRY_SIZE, gbk_gem, sizeof(gbk_gem));
+	memcpy(entries + 2 * NOR_ENTRY_SIZE, gbk_lu, sizeof(gbk_lu));
+	memcpy(entries + 3 * NOR_ENTRY_SIZE, ascii, sizeof(ascii));
+	CHECK_EQ(nor_list_names_utf8(entries, 4, 1), 1);
+	CHECK(strcmp(name + 0 * NOR_ENTRY_SIZE, utf_fire) == 0);
+	CHECK(strcmp(name + 1 * NOR_ENTRY_SIZE, utf_gem) == 0);
+	CHECK(strcmp(name + 2 * NOR_ENTRY_SIZE, utf_lu) == 0);
+	CHECK(strcmp(name + 3 * NOR_ENTRY_SIZE, ascii) == 0);
+
+	// A Torii list's valid UTF-8 names stay as they are. A list Torii saved
+	// before this fix can still hold old bytes: convert those, too.
+	memset(entries, 0, sizeof(entries));
+	memcpy(entries, utf_fire, sizeof(utf_fire));
+	CHECK_EQ(nor_list_names_utf8(entries, 1, 0), 0);
+	CHECK(strcmp(name, utf_fire) == 0);
+	memcpy(entries, gbk_fire, sizeof(gbk_fire));
+	CHECK_EQ(nor_list_names_utf8(entries, 1, 0), 1);
+	CHECK(strcmp(name, utf_fire) == 0);
+	memcpy(entries, bad, sizeof(bad));
+	CHECK_EQ(nor_list_names_utf8(entries, 1, 0), 1);
+	CHECK(strcmp(name, replacement) == 0);
 }
 
 void test_nor_mark(void)

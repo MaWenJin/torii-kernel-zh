@@ -62,6 +62,11 @@ def translation(body: str, code: str = "sv") -> lang.Lang:
     return parse(f"[meta]\ncode = {code}\nname = Svenska\n{body}", code)
 
 
+def strings_bytes(pack: bytes) -> int:
+    """The pack's strings end where its script font starts, or at its end."""
+    return int.from_bytes(pack[52:56], "little") or len(pack)
+
+
 class Committed(unittest.TestCase):
     def test_sources_match_english(self):
         en = lang.load_english()
@@ -80,18 +85,40 @@ class Committed(unittest.TestCase):
                 continue
             with self.subTest(path.name):
                 pack = lang.pack(lang.load(path), en)
-                self.assertLessEqual(len(pack), lang.PACK_MAX)
+                # A script font follows the strings and has its own room
+                # (SCRIPT_MAX): only the strings share PACK_MAX's 64 KB.
+                self.assertLessEqual(strings_bytes(pack), lang.PACK_MAX)
 
     def test_swedish_is_whole(self):
         # v0.9 ships Swedish: every string translated, none falling back
         en = lang.load_english()
         self.assertEqual(lang.check_pack(lang.load(ROOT / "lang" / "sv.ini"), en), [])
 
+    def test_chinese_is_whole(self):
+        en = lang.load_english()
+        zh = lang.load(ROOT / "lang" / "zh-CN.ini")
+        self.assertEqual(lang.check_pack(zh, en), [])
+        pack = lang.pack(zh, en)
+        self.assertEqual(pack[20:28].rstrip(b"\0"), b"zh-CN")
+        self.assertGreater(int.from_bytes(pack[56:60], "little"), 0)
+
+    def test_chinese_font_has_gb2312_level_one(self):
+        zh = lang.load(ROOT / "lang" / "zh-CN.ini")
+        common = set()
+        for high in range(0xB0, 0xD8):
+            for low in range(0xA1, 0xFF):
+                with contextlib.suppress(UnicodeDecodeError):
+                    common.add(ord(bytes((high, low)).decode("gb2312")))
+        for key in ("font", "font_heading"):
+            with self.subTest(key):
+                raw = lang.script_raw(ROOT / zh.meta[key])
+                self.assertEqual(common - raw.keys(), set())
+
     def test_pseudo_locale_builds(self):
         en = lang.load_english()
         pseudo = parse(lang.pseudo(en), lang.PSEUDO_CODE)
         self.assertEqual(lang.check_pack(pseudo, en), [])
-        self.assertLessEqual(len(lang.pack(pseudo, en)), lang.PACK_MAX)
+        self.assertLessEqual(strings_bytes(lang.pack(pseudo, en)), lang.PACK_MAX)
 
 
 class Parser(unittest.TestCase):

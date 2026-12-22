@@ -1657,7 +1657,8 @@ enum {
 static void Boot_NOR_game(u32 show_offset, u32 file_select, u32 key_L)
 {
 	library_before_launch();
-	lang_before_launch();  // the launch's strings out of PSRAM's way
+	lang_before_launch(pNorFS[show_offset + file_select].filename,
+			   NULL);  // the launch's strings out of PSRAM's way
 	cover_cache_invalidate();  // before the save files are touched, as boot_game does
 	//TCHAR savfilename[100];
 	TCHAR *pfilename;
@@ -1785,7 +1786,7 @@ static u8 Game_boot(TCHAR *pfilename, u32 is_EMU, u32 MENU_line, u8 Save_num, u8
 	// cache there are gone, and the language pack: its launch's strings
 	// wait in RAM
 	library_before_launch();
-	lang_before_launch();
+	lang_before_launch(pfilename, launch_display);
 	cover_cache_invalidate();
 	// The launch's progress, until the game starts (Game_launch ends it
 	// otherwise): the game's name, and the bar over every step below. It
