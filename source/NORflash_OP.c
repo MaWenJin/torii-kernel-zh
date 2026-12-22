@@ -207,7 +207,9 @@ void IWRAM_CODE WriteFlash_with32word(u32 address, u8 *buffer, u32 size)
 }
 //-----------------------------------------------------------
 // Torii: the list and completion marks (norlist.h).
-_Static_assert(sizeof(FM_NOR_FS) == NOR_ENTRY_SIZE && MAX_NOR == NOR_LIST_ENTRIES, "norlist.h's sizes");
+_Static_assert(sizeof(FM_NOR_FS) == NOR_ENTRY_SIZE && MAX_NOR == NOR_LIST_ENTRIES &&
+		       sizeof(((FM_NOR_FS *)0)->filename) == NOR_ENTRY_NAME_BYTES,
+	       "norlist.h's sizes");
 #define NOR_GAME_SIZE 0x4000000
 #define NOR_BLOCK 0x20000
 // The most a patch adds at iTrimSize (Patch_length in GBApatch.c)
@@ -225,6 +227,7 @@ static u32 nor_list_stored;  // games on the copy Read_NOR_info read
 static u32 nor_list_from = NOR_LIST_A;  // the copy it read
 static u32 nor_list_legacy;  // it read an older kernel's list, with no trailer
 static u32 nor_list_short;  // GetFileListFromNor dropped the list's last entry
+static u32 nor_names_converted;  // old CP936 names are UTF-8 in pNorFS, not yet saved
 
 // Copies len bytes at offset in the game NOR, which shows 8 MB at a time.
 // len stays within one 8 MB page.
@@ -357,6 +360,16 @@ static void nor_log_read(const char *from)
 	tlog_debug("nor: list read from %s, %lu games", from, (unsigned long)nor_list_stored);
 }
 
+// Older EZ-Flash kernels kept the list's file names in CP936/GBK; Torii uses
+// UTF-8. A list Torii has already saved may still hold those old bytes, so
+// fix its names even when its trailer says it is a Torii list.
+static void nor_fix_names(void)
+{
+	nor_names_converted = nor_list_names_utf8((u8 *)pNorFS, nor_list_stored, nor_list_legacy);
+	if (nor_names_converted)
+		tlog("nor: converted older CP936 file names to UTF-8");
+}
+
 void Read_NOR_info(void)
 {
 	const u8 *a = (const u8 *)FlashBase_S71 + NOR_LIST_A;
@@ -374,6 +387,7 @@ void Read_NOR_info(void)
 			nor_load_legacy(a);
 			nor_list_from = NOR_LIST_A;
 			nor_list_legacy = 1;
+			nor_fix_names();
 			nor_log_read("copy A, an older kernel's with more games than copy B");
 			return;
 		}
@@ -389,6 +403,7 @@ void Read_NOR_info(void)
 			((const struct nor_list_trailer *)((copy == NOR_COPY_B ? b : a) + NOR_LIST_BYTES))->count;
 	}
 	nor_log_read(copy == NOR_COPY_A ? "copy A" : copy == NOR_COPY_B ? "copy B" : "an older kernel's copy A");
+	nor_fix_names();
 }
 
 void Migrate_NOR_list(u32 count)
@@ -398,18 +413,24 @@ void Migrate_NOR_list(u32 count)
 		// without it, so later boots don't drop it again
 		nor_list_short = 0;
 		tlog("nor: saving the list without the entry it dropped, %lu games", (unsigned long)count);
-		Save_NOR_list(count);
+		if (Save_NOR_list(count) == 0)
+			nor_names_converted = 0;
 		return;
 	}
-	if (!nor_list_legacy)
+	if (!nor_list_legacy) {
+		if (nor_names_converted && count && count == nor_list_stored && Save_NOR_list(count) == 0)
+			nor_names_converted = 0;
 		return;
+	}
 	// Only a list the game NOR bears out in full: an older kernel's list
 	// that a misread made look shorter must not be saved short.
 	if (!count || count != nor_list_stored)
 		return;
 	tlog("nor: saving an older kernel's list of %lu games in Torii's format", (unsigned long)count);
-	if (Save_NOR_list(count) == 0)
+	if (Save_NOR_list(count) == 0) {
 		nor_list_legacy = 0;
+		nor_names_converted = 0;
+	}
 }
 
 u32 Save_NOR_list(u32 count)

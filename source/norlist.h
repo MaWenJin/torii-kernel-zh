@@ -21,6 +21,7 @@
 #define NOR_LIST_A 0x7A0000
 #define NOR_LIST_B 0x780000  // not 0x7C0000: that is the bootloader (ez_define.h)
 #define NOR_ENTRY_SIZE 132  // sizeof(FM_NOR_FS)
+#define NOR_ENTRY_NAME_BYTES 100  // FM_NOR_FS.filename
 #define NOR_LIST_ENTRIES 0x40  // MAX_NOR
 #define NOR_LIST_BYTES (NOR_ENTRY_SIZE * NOR_LIST_ENTRIES)
 #define NOR_LIST_MAGIC 0x324C4E54  // "TNL2"
@@ -38,6 +39,11 @@ struct nor_list_trailer {
 
 // Fills in the trailer after the entries in record.
 void nor_list_seal(void *record, u32 seq, u32 count);
+// Converts the file names of count list entries to UTF-8 in place. With
+// legacy set, every non-ASCII name is an older kernel's CP936/GBK; otherwise
+// only names that aren't valid UTF-8 already are converted. Returns 1 if a
+// name changed.
+u32 nor_list_names_utf8(u8 *entries, u32 count, u32 legacy);
 // 1 if record is a whole copy; sets *seq.
 u32 nor_list_check(const void *record, u32 *seq);
 // The copy to read: NOR_COPY_A or NOR_COPY_B, or NOR_COPY_NONE if neither is

@@ -627,6 +627,53 @@ void test_text_script(void)
 	CHECK(beta >= (int)TORII_FONT_SCRIPT && beta != (int)TORII_FONT_SCRIPT + 2);
 }
 
+// The launch's small body script font: script_keep collects the non-Latin-1
+// code points, script_keep_blob copies only their glyphs from the active pack
+// font, and the heading font borrows them at its own baseline.
+void test_text_script_keep(void)
+{
+	static u8 blob[256] ALIGN(4), out[256] ALIGN(4);
+	u32 bytes = make_blob(blob, 1);
+	CHECK_EQ(script_use(blob, bytes), 1);
+	struct script_keep keep;
+	script_keep_init(&keep);
+	script_keep_add(&keep, "a\xC5\x81\xCE\x91\xD0\x94");
+	script_keep_add(&keep, "\xCE\x92\xE3\x83\x86\xD0\x94");  // a repeat and a missing glyph
+	CHECK(!keep.full);
+	CHECK_EQ(keep.count, 5);
+	CHECK_EQ(keep.cps[0], 0x141);
+	CHECK_EQ(keep.cps[1], 0x391);
+	CHECK_EQ(keep.cps[2], 0x392);
+	CHECK_EQ(keep.cps[3], 0x414);
+	CHECK_EQ(keep.cps[4], 0x30C6);
+	CHECK_EQ(script_keep_blob(&keep, out, 32), 0);  // no room
+	u32 n = script_keep_blob(&keep, out, sizeof(out));
+	CHECK(n > 0 && !(n & 3));
+	CHECK_EQ(script_use(out, n), 1);
+	const struct torii_script *sc = script_of(&font_body);
+	CHECK(sc != NULL);
+	CHECK_EQ(script_glyph(sc, 0x141), (int)TORII_FONT_SCRIPT);
+	CHECK_EQ(script_glyph(sc, 0x391), (int)TORII_FONT_SCRIPT + 1);
+	CHECK_EQ(script_glyph(sc, 0x392), (int)TORII_FONT_SCRIPT + 2);
+	CHECK_EQ(script_glyph(sc, 0x414), (int)TORII_FONT_SCRIPT + 3);
+	CHECK_EQ(script_glyph(sc, 0x30C6), -1);
+	CHECK_EQ(sc->glyphs[0].advance, 6);
+	CHECK_EQ(sc->glyphs[0].top, 2);
+	CHECK_EQ(sc->glyphs[0].rows, 2);
+	CHECK_EQ(sc->glyphs[0].width, 5);
+	CHECK_EQ(sc->glyphs[3].advance, 11);
+	CHECK_EQ(sc->glyphs[3].width, 9);
+	CHECK_EQ(sc->bits[(u32)sc->glyphs[0].offset * 4], 0x1F);
+	CHECK_EQ(sc->bits[(u32)sc->glyphs[0].offset * 4 + 1], 0x11);
+	CHECK_EQ(sc->bits[(u32)sc->glyphs[3].offset * 4], 0x01);
+	CHECK_EQ(sc->bits[(u32)sc->glyphs[3].offset * 4 + 1], 0x01);
+	CHECK_EQ(script_of(&font_heading)->dy, (int)font_heading.baseline - (int)font_body.baseline);
+	CHECK_EQ(script_of(&font_heading)->glyphs, sc->glyphs);
+	script_keep_init(&keep);
+	CHECK_EQ(script_keep_blob(&keep, out, sizeof(out)), 0);
+	script_drop();
+}
+
 // The kernel's own glyphs beyond Latin-1 (font_extra.c, `just font --extra`):
 // the blob reads, with Galmuri11's glyphs made bold for the heading font, and the
 // letters of extended Latin, Greek, Cyrillic, Vietnamese and the punctuation

@@ -8,11 +8,11 @@ set -euo pipefail
 
 # Each file compiles once, in parallel, and is cached (tools/hostcc.py)
 python3 tools/hostcc.py dist/host/tests \
-  source/sdlist.c source/cheatfile.c source/cheatemu.c source/cheatkeys.c source/cheatindex.c source/keypad_edit.c source/cheatcode.c source/cheatlower.c source/charset.c source/irqpatch.c source/savename.c source/fattable.c source/fpga_board.c source/progress_calc.c source/logbuf.c source/lz77.c source/shotpack.c source/cheatsearch.c source/picture.c source/shotname.c source/ppu_render.c source/logcheck.c source/eepromprobe.c source/norlist.c source/setrecord.c source/bootloader.c source/crc32.c source/fmt.c source/namesdb.c source/gamename.c source/settings_model.c source/lang.c source/lang_en.c source/library.c source/artkey.c source/artpack.c source/rename_edit.c source/saveslot.c source/orphanplan.c source/gamerec.c \
+  source/sdlist.c source/cheatfile.c source/cheatemu.c source/cheatkeys.c source/cheatindex.c source/keypad_edit.c source/cheatcode.c source/cheatlower.c source/charset.c source/irqpatch.c source/savename.c source/fattable.c source/fpga_board.c source/progress_calc.c source/logbuf.c source/lz77.c source/shotpack.c source/cheatsearch.c source/picture.c source/shotname.c source/ppu_render.c source/logcheck.c source/eepromprobe.c source/norlist.c source/gbk936.c source/setrecord.c source/bootloader.c source/crc32.c source/fmt.c source/namesdb.c source/gamename.c source/settings_model.c source/lang.c source/lang_en.c source/library.c source/artkey.c source/artpack.c source/rename_edit.c source/saveslot.c source/orphanplan.c source/gamerec.c \
   source/safefile_scan.c source/userdata.c source/screens/registry.c source/screens/carousel_ring.c source/screens/settings_layout.c \
   source/engine/motion.c source/engine/ease_lut.c source/engine/input.c \
   source/engine/pool.c source/engine/res.c source/engine/budget.c \
-  source/engine/text_layout.c source/engine/script.c source/engine/font_body.c source/engine/font_heading.c source/engine/font_extra.c \
+  source/engine/text_layout.c source/engine/script.c source/engine/font_body.c source/engine/font_heading.c source/engine/font_extra.c source/ingame_text.c \
   source/engine/asset.c source/engine/covercache.c source/engine/affine.c \
   source/ui/ui_core.c source/ui/ui_ring.c source/ui/rowcache.c source/ui/ui_theme.c source/ui/palette.c source/ui/keyq.c \
   source/ui/ui_reading.c source/ui/letter.c source/gamelist.c \

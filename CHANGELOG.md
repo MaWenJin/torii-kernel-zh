@@ -4,6 +4,22 @@ Changes to the kernel (`source/`) since EZ-Flash's official 1.06 source
 (commit `12cb68b`), newest first. Tooling, tests and the emulator are in the
 git log, not here.
 
+## Unreleased
+
+- **Fixed:** the launch progress dialog and the in-game menu lost the language
+  pack's script font when a launch filled PSRAM, leaving Chinese text in
+  replacement boxes. A launch now keeps a small body-script subset with the
+  glyphs its strings, game name and display name need, and the in-game
+  menu's pre-rendered 1bpp text draws those script glyphs.
+
+- **Fixed:** NOR list names written by the official EZ-Flash kernel are
+  CP936/GBK, while Torii's FatFs and menu use UTF-8. Torii now converts those
+  file names to UTF-8 when it reads the list, including a list an earlier Torii
+  already migrated without converting them, and saves the converted list. Old
+  Chinese NOR game names now show with the Chinese language pack and match the
+  SD library's names. The CP936 mapping is run-length encoded so the kernel
+  still fits its 1 MB area.
+
 ## v1.0.0
 
 Torii's first stable release. Nothing in the kernel changed since v0.9.26 but

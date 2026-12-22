@@ -3,6 +3,9 @@
 
 #include <string.h>
 
+#include "../charset.h"
+#include "../crc32.h"
+
 static struct torii_script body_script EWRAM_BSS, heading_script EWRAM_BSS;
 static struct torii_script body_extra EWRAM_BSS, heading_extra EWRAM_BSS;
 u8 script_active EWRAM_BSS;
@@ -17,6 +20,18 @@ static u32 rd16(const u8 *p)
 static u32 rd32(const u8 *p)
 {
 	return rd16(p) | rd16(p + 2) << 16;
+}
+
+static void wr16(u8 *p, u32 v)
+{
+	p[0] = (u8)v;
+	p[1] = (u8)(v >> 8);
+}
+
+static void wr32(u8 *p, u32 v)
+{
+	wr16(p, v);
+	wr16(p + 2, v >> 16);
 }
 
 int script_header_ok(const u8 *header)
@@ -122,6 +137,114 @@ void script_drop(void)
 	memset(&heading_script, 0, sizeof(heading_script));
 	script_active = 0;
 	script_body = script_heading = NULL;  // script_find points them at the kernel's own
+}
+
+void script_keep_init(struct script_keep *keep)
+{
+	memset(keep, 0, sizeof(*keep));
+}
+
+void script_keep_add(struct script_keep *keep, const char *s)
+{
+	if (!s || keep->full)
+		return;
+	u32 len = (u32)strlen(s), pos = 0;
+	while (pos < len) {
+		u32 cp = charset_next(s, len, &pos);
+		if (cp == CHARSET_NONE || cp == CHARSET_REPLACEMENT || cp <= 0xFF || cp > 0xFFFF)
+			continue;
+		u32 lo = 0, hi = keep->count;
+		while (lo < hi) {
+			u32 mid = (lo + hi) / 2;
+			if (keep->cps[mid] < cp)
+				lo = mid + 1;
+			else
+				hi = mid;
+		}
+		if (lo < keep->count && keep->cps[lo] == cp)
+			continue;
+		if (keep->count >= SCRIPT_KEEP_MAX) {
+			keep->full = 1;
+			return;
+		}
+		memmove(&keep->cps[lo + 1], &keep->cps[lo], (keep->count - lo) * sizeof(keep->cps[0]));
+		keep->cps[lo] = (u16)cp;
+		keep->count++;
+	}
+}
+
+// A launch's small script font (script.h): one body record, copied from the
+// pack's active script. Its bitmaps sit one after the other, each rounded
+// up to a 4-byte unit, and its ranges are the runs of code points keep has.
+u32 script_keep_blob(const struct script_keep *keep, u8 *out, u32 room)
+{
+	if (!script_active || !script_body || !keep || keep->full || !keep->count || ((uintptr_t)out & 3))
+		return 0;
+	const struct torii_script *src = script_body;
+	u32 glyphs = 0, ranges = 0, last = 0, bits = 0;
+	for (u32 i = 0; i < keep->count; i++) {
+		u32 cp = keep->cps[i];
+		int g = script_glyph(src, cp);
+		if (g < 0)
+			continue;
+		const struct torii_glyph *sg = &src->glyphs[g - TORII_FONT_SCRIPT];
+		if (!glyphs || cp != last + 1)
+			ranges++;
+		last = cp;
+		glyphs++;
+		bits += ((u32)sg->rows * (sg->width > 8 ? 2u : 1u) + 3u) & ~3u;
+	}
+	if (!glyphs)
+		return 0;
+	u32 head = 12 + 6 * ranges;
+	u32 table = (head + 3) & ~3u;
+	u32 bit_at = (table + 6 * glyphs + 3) & ~3u;
+	u32 record = (bit_at + bits + 3) & ~3u;
+	u32 total = SCRIPT_HEADER + record;
+	if (total > room || total > SCRIPT_MAX)
+		return 0;
+	memset(out, 0, total);
+	memcpy(out, "TSCF", 4);
+	wr16(out + 4, 1);
+	wr16(out + 6, 1);
+	wr32(out + 12, total);
+	wr32(out + 16, SCRIPT_HEADER);
+	wr32(out + 20, 0);
+	u8 *rec = out + SCRIPT_HEADER;
+	wr16(rec, ranges);
+	wr16(rec + 2, glyphs);
+	wr32(rec + 4, table);
+	wr32(rec + 8, bit_at);
+	u32 range = 0, glyph = 0, bo = 0, prev = 0;
+	for (u32 i = 0; i < keep->count; i++) {
+		u32 cp = keep->cps[i];
+		int g = script_glyph(src, cp);
+		if (g < 0)
+			continue;
+		const struct torii_glyph *sg = &src->glyphs[g - TORII_FONT_SCRIPT];
+		if (!glyph || cp != prev + 1) {
+			u8 *r = rec + 12 + 6 * range++;
+			wr16(r, cp);
+			wr16(r + 2, cp);
+			wr16(r + 4, glyph);
+		} else {
+			wr16(rec + 12 + 6 * (range - 1) + 2, cp);
+		}
+		u8 *e = rec + table + 6 * glyph;
+		wr16(e, bo >> 2);
+		e[2] = sg->advance;
+		e[3] = sg->top;
+		e[4] = sg->rows;
+		e[5] = sg->width;
+		u32 bytes = (u32)sg->rows * (sg->width > 8 ? 2u : 1u);
+		if (bytes)
+			memcpy(rec + bit_at + bo, src->bits + (u32)sg->offset * 4, bytes);
+		bo += (bytes + 3u) & ~3u;
+		prev = cp;
+		glyph++;
+	}
+	wr32(out + 8, crc32(out + 12, total - 12));
+	return total;
 }
 
 // The kernel's own glyphs, read once; a blob that doesn't read (a build
