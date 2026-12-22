@@ -1,24 +1,20 @@
 # Changelog
 
-Changes to the kernel (`source/`) since EZ-Flash's official 1.06 source
-(commit `12cb68b`), newest first. Tooling, tests and the emulator are in the
-git log, not here.
+Changes in this Simplified Chinese fork, newest first. Upstream Torii's
+history from v1.0.0 down is kept below it. Tooling, tests and the emulator are
+in the git log, not here.
 
-## Unreleased
+## v1.0.0-zh.beta.1
 
-- **Fixed:** the launch progress dialog and the in-game menu lost the language
-  pack's script font when a launch filled PSRAM, leaving Chinese text in
-  replacement boxes. A launch now keeps a small body-script subset with the
-  glyphs its strings, game name and display name need, and the in-game
-  menu's pre-rendered 1bpp text draws those script glyphs.
+Torii v1.0.0 的简体中文分支首个测试版，基于上游 v1.0.0（`8a43cdf7`）。这是社区维护的非官方版本，仅面向上游支持的 EZ-Flash Omega DE；刷机前请阅读 [README.zh-CN.md](https://github.com/MaWenJin/torii-kernel-zh/blob/main/README.zh-CN.md)。
 
-- **Fixed:** NOR list names written by the official EZ-Flash kernel are
-  CP936/GBK, while Torii's FatFs and menu use UTF-8. Torii now converts those
-  file names to UTF-8 when it reads the list, including a list an earlier Torii
-  already migrated without converting them, and saves the converted list. Old
-  Chinese NOR game names now show with the Chinese language pack and match the
-  SD library's names. The CP936 mapping is run-length encoded so the kernel
-  still fits its 1 MB area.
+- **新增：** 简体中文语言包 `lang/zh-CN.ini`，并提供 WenQuanYi Bitmap Song 的 12px 正文与 16px 标题字体子集。字库覆盖界面文本、GB2312 一级常用汉字和 GB2312 符号。
+
+- **修复：** 游戏启动清空 PSRAM 后，启动进度条与游戏内菜单会丢失语言包的脚本字体，中文显示为方块。启动前现在会在 RAM 中保留一份只包含启动文案、游戏名和显示名所需字形的小型正文字体子集；游戏内菜单的 1bpp 预渲染文本路径也会使用脚本字形。
+
+- **修复：** 官方 EZ-Flash 内核写入 NOR 列表的文件名是 CP936/GBK，而 Torii 的 FatFs 和菜单使用 UTF-8。Torii 现在会在读取 NOR 列表时把文件名转换为 UTF-8，包括旧版 Torii 已迁移但文件中仍保留 GBK 字节的列表，并把转换后的列表写回。旧中文 NOR 游戏名现在可以配合中文语言包正常显示，并与 SD 卡游戏库中的名称一致。
+
+- **改进：** CP936 映射表改为按连续的 Unicode 段进行游程编码，在保留原有映射的同时让内核仍能放入 1 MB 内核区。
 
 ## v1.0.0
 

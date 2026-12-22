@@ -2,10 +2,12 @@
 
 [English README](README.md)
 
-这是 [ErikBavenstrand/torii-kernel](https://github.com/ErikBavenstrand/torii-kernel) 的一个个人 fork，基于上游 `main` 分支的提交 `8a43cdf75247bc1b49cac6afeeb45e0e47ddbf7f`。本分支主要补全简体中文体验，并修复中文 NOR 游戏名、启动进度条和游戏内菜单的显示问题。
+当前预发布版本：**v1.0.0-zh.beta.1** · [下载](https://github.com/MaWenJin/torii-kernel-zh/releases) · [发布说明](CHANGELOG.md)
+
+这是 [ErikBavenstrand/torii-kernel](https://github.com/ErikBavenstrand/torii-kernel) 的一个个人 fork，基于上游 v1.0.0（提交 `8a43cdf75247bc1b49cac6afeeb45e0e47ddbf7f`）。本分支主要补全简体中文体验，并修复中文 NOR 游戏名、启动进度条和游戏内菜单的显示问题。
 
 > [!WARNING]
-> 本仓库不是 EZ-Flash 或 Torii 上游作者的官方发布。Torii 只适用于 **EZ-Flash Omega DE**；上游目前支持黑色 Revision B（LX16，FPGA firmware 7），其他板卡版本可能无法使用。刷写前请阅读下方的刷机提示。
+> 本仓库不是 EZ-Flash 或 Torii 上游作者的官方发布。Torii 只适用于 **EZ-Flash Omega DE**；目前仅支持黑色 Revision B（LX16，FPGA firmware 7）。旧版 Revision A（LX9）会导致黑屏，蓝色 EZODE-B 不受支持，请勿刷写。这是社区测试版本，刷机前请先备份 SD 卡，并阅读下方的刷机提示。
 
 ![简体中文菜单预览](docs/media/zh-CN-preview.png)
 
@@ -16,8 +18,9 @@
 - **启动进度条与游戏内菜单修复**：游戏启动会覆盖 PSRAM，原来的语言包字体随之丢失，导致进度条和游戏内菜单中的中文显示为方块。现在启动前会在 RAM 中保留一份只包含启动文案、游戏名和显示名所需字形的小型字体子集；游戏内菜单的 1bpp 预渲染路径也会使用脚本字形。
 - **CP936 映射表压缩**：完整 CP936 映射使用连续的 Unicode 段存储，既保留原有映射，又让内核能够放进 1 MB 内核区。
 - **测试**：新增 NOR 名称转换、启动字体子集和游戏内文字渲染的主机测试，并更新了相关语言包测试。
+- **关于页面**：说明改为中文分支，版本号同步为发布版本，源代码和许可证链接指向本仓库。
 
-更详细的变更记录见 [CHANGELOG.md](CHANGELOG.md)。
+更详细的变更记录与本次发布说明见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 已验证环境
 
@@ -27,11 +30,11 @@
 
 ## 安装与刷机
 
-本仓库只提交源码，不提交 `dist/ezkernelnew.bin`。请使用你信任的构建产物，或者按下文的「构建」自行生成。
+本仓库只提交源码，不提交 `dist/ezkernelnew.bin`。发布时由 GitHub Actions 构建并附到 [Releases](https://github.com/MaWenJin/torii-kernel-zh/releases) 页面。下载发布页的 `ezkernelnew.bin`（以及中文语言包 `torii-lang.zip`），也可以按下文的「构建」自行生成。
 
-1. 把 `ezkernelnew.bin` 复制到 SD 卡根目录。
+1. 把下载的 `ezkernelnew.bin` 复制到 SD 卡根目录。
 2. 关闭 GBA，在开机时按住 **R** 进入 `EZ-FLASH UPDATE MODE`，确认更新。
-3. 把 `zh-CN.lng`（或 `dist/lang/zh-CN.lng`）复制到 SD 卡的 `/torii/lang/`，然后在 **Settings → System → Language** 中选择「简体中文」。如果直接使用语言包压缩包，则把其中的 `zh-CN.lng` 放到该目录。
+3. 解压 `torii-lang.zip`，把其中的 `zh-CN.lng` 复制到 SD 卡的 `/torii/lang/`，然后在 **Settings → System → Language** 中选择「简体中文」。若自行构建，也可使用 `dist/lang/zh-CN.lng` 或 `just lang` 生成的 `dist/torii-lang.zip`。
 4. 更新完成后正常开机。旧的 NOR 列表会在第一次读取时转换为 UTF-8；如果列表仍显示旧内容，可再进入一次菜单查看。
 
 刷机时请注意：
@@ -71,11 +74,11 @@ just lang
 ```bash
 git remote add upstream https://github.com/ErikBavenstrand/torii-kernel.git
 git fetch upstream
-git switch zh-CN-bugfix
+git switch main
 git merge upstream/main
 ```
 
-本仓库的上游基线是 `main` 分支的 `8a43cdf75247bc1b49cac6afeeb45e0e47ddbf7f`。
+本仓库当前基于上游 v1.0.0（`8a43cdf75247bc1b49cac6afeeb45e0e47ddbf7f`），中文改动已合并到 `main`。
 
 ## 致谢与许可
 

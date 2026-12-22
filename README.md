@@ -15,9 +15,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ErikBavenstrand/torii-kernel/releases/latest"><img src="https://img.shields.io/github/v/release/ErikBavenstrand/torii-kernel?label=release" alt="Latest release"></a>
-  <a href="https://github.com/ErikBavenstrand/torii-kernel/releases"><img src="https://img.shields.io/github/downloads/ErikBavenstrand/torii-kernel/total" alt="Downloads"></a>
-  <a href="https://github.com/ErikBavenstrand/torii-kernel/actions/workflows/ci.yml"><img src="https://github.com/ErikBavenstrand/torii-kernel/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/MaWenJin/torii-kernel-zh/releases"><img src="https://img.shields.io/github/v/release/MaWenJin/torii-kernel-zh?include_prereleases&label=release" alt="Latest release"></a>
+  <a href="https://github.com/MaWenJin/torii-kernel-zh/releases"><img src="https://img.shields.io/github/downloads/MaWenJin/torii-kernel-zh/total" alt="Downloads"></a>
+  <a href="https://github.com/MaWenJin/torii-kernel-zh/actions/workflows/ci.yml"><img src="https://github.com/MaWenJin/torii-kernel-zh/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="#licence"><img src="https://img.shields.io/badge/licence-Apache--2.0%20%2F%20GPL--3.0-blue" alt="Licence"></a>
 </p>
 
@@ -36,6 +36,15 @@
     <img src="docs/media/banner-dark.gif" width="480" alt="Torii's home screen turning through its items">
   </picture>
 </p>
+
+> [!IMPORTANT]
+> This is a community-maintained Simplified Chinese fork of Torii, based on
+> upstream v1.0.0 (`8a43cdf7`). It is not an official EZ-Flash or Torii release.
+> The current pre-release is **v1.0.0-zh.beta.1**; see the
+> [releases page](https://github.com/MaWenJin/torii-kernel-zh/releases) for
+> downloads and the [Chinese README](README.zh-CN.md) for Chinese-specific
+> installation steps and limitations. The original project is
+> [ErikBavenstrand/torii-kernel](https://github.com/ErikBavenstrand/torii-kernel).
 
 Torii replaces the menu on your Omega DE. It starts from EZ-Flash's official
 1.06 source, fixes the bugs that cost people their saves, and adds the things
@@ -125,7 +134,7 @@ every game.
 ## Install
 
 1. Download `ezkernelnew.bin` from the
-   [latest release](https://github.com/ErikBavenstrand/torii-kernel/releases/latest).
+   [releases page](https://github.com/MaWenJin/torii-kernel-zh/releases).
 2. Copy it to the root of your SD card.
 3. Hold **R** while you switch the GBA on, and confirm the update.
 
@@ -230,7 +239,7 @@ copied from old lists, and grouped under headings:
 | Safari & Contests | Endless Safari Zone, max Pokéblocks, max contest score |
 
 Download `torii-cheats.zip` from the
-[latest release](https://github.com/ErikBavenstrand/torii-kernel/releases/latest)
+[releases page](https://github.com/MaWenJin/torii-kernel-zh/releases)
 and copy the `.cht` file to `/torii/cheats`, renamed to match your ROM:
 `/GBA/Emerald.gba` reads `/torii/cheats/GBA/Emerald.cht`. It's made for that
 exact dump, so check your ROM's CRC32 on a computer first.
@@ -680,7 +689,7 @@ EZ-Flash's boot loader from a computer, and explains carts whose loader says
 
 </details>
 
-Found a bug? [Open an issue](https://github.com/ErikBavenstrand/torii-kernel/issues)
+Found a bug? [Open an issue](https://github.com/MaWenJin/torii-kernel-zh/issues)
 with your logs, your cart's board from Info → About, and what you did.
 
 ## Contributing
