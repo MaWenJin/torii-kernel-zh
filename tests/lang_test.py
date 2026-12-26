@@ -114,6 +114,20 @@ class Committed(unittest.TestCase):
                 raw = lang.script_raw(ROOT / zh.meta[key])
                 self.assertEqual(common - raw.keys(), set())
 
+    def test_chinese_font_has_gb2312_symbols(self):
+        # Every symbol of GB2312 rows 1-9, the fullwidth exclamation mark and
+        # the rest: a missing glyph draws the kernel's replacement box.
+        zh = lang.load(ROOT / "lang" / "zh-CN.ini")
+        symbols = set()
+        for high in range(0xA1, 0xAA):
+            for low in range(0xA1, 0xFF):
+                with contextlib.suppress(UnicodeDecodeError):
+                    symbols.add(ord(bytes((high, low)).decode("gb2312")))
+        for key in ("font", "font_heading"):
+            with self.subTest(key):
+                raw = lang.script_raw(ROOT / zh.meta[key])
+                self.assertEqual(symbols - raw.keys(), set())
+
     def test_pseudo_locale_builds(self):
         en = lang.load_english()
         pseudo = parse(lang.pseudo(en), lang.PSEUDO_CODE)

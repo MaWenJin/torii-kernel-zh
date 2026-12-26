@@ -5,6 +5,6 @@
 #ifndef TORII_VERSION_H
 #define TORII_VERSION_H
 
-#define TORII_VERSION "1.0.0-zh.beta.1"
+#define TORII_VERSION "1.0.0-zh.beta.2"
 
 #endif

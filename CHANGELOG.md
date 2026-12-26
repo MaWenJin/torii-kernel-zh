@@ -4,6 +4,16 @@ Changes in this Simplified Chinese fork, newest first. Upstream Torii's
 history from v1.0.0 down is kept below it. Tooling, tests and the emulator are
 in the git log, not here.
 
+## v1.0.0-zh.beta.2
+
+修复简体中文语言包的字库缺少部分中文符号的问题。
+
+- **修复：** `zh-CN` 语言包的 WenQuanYi Bitmap Song 子集原先漏掉了 92 个源字体已有的 GB2312 符号，包括全角感叹号 `！`（U+FF01）、全角数字和字母以及部分全角标点；源字体缺少的 U+2015 也不在字库中。这些字符此前会显示为替换方块。现已重新生成 12px 正文与 16px 标题字库，补齐全部 682 个 GB2312 符号（U+2015 使用 U+2014 的字形），并加入源字体已有的其他中文标点、CJK 符号和全角符号（如 `—`、`•`、`〇`、`〖`、`〗`）。
+
+- **新增：** `tools/wenquanyi.py`（`just wenquanyi`）会校验固定 SHA-256 的源 BDF 并重新生成两套中文子集；`just lang` 生成的语言包内嵌更新后的字库。
+
+- **测试：** `tests/lang_test.py` 新增 GB2312 符号覆盖检查，确认正文与标题两套字库都包含全部 GB2312 符号。
+
 ## v1.0.0-zh.beta.1
 
 Torii v1.0.0 的简体中文分支首个测试版，基于上游 v1.0.0（`8a43cdf7`）。这是社区维护的非官方版本，仅面向上游支持的 EZ-Flash Omega DE；刷机前请阅读 [README.zh-CN.md](https://github.com/MaWenJin/torii-kernel-zh/blob/main/README.zh-CN.md)。

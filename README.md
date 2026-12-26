@@ -40,7 +40,7 @@
 > [!IMPORTANT]
 > This is a community-maintained Simplified Chinese fork of Torii, based on
 > upstream v1.0.0 (`8a43cdf7`). It is not an official EZ-Flash or Torii release.
-> The current pre-release is **v1.0.0-zh.beta.1**; see the
+> The current pre-release is **v1.0.0-zh.beta.2**; see the
 > [releases page](https://github.com/MaWenJin/torii-kernel-zh/releases) for
 > downloads and the [Chinese README](README.zh-CN.md) for Chinese-specific
 > installation steps and limitations. The original project is
@@ -470,8 +470,10 @@ Latin, Greek, Cyrillic and Vietnamese are built in.
 | 简体中文 (Simplified Chinese) | `zh-CN.lng` in `torii-lang.zip`, complete, with its own WenQuanYi Bitmap Song font |
 
 The Simplified Chinese pack embeds a font covering its interface text plus
-GB2312's level-1 common Hanzi and punctuation, so common Chinese game and file
-names render with it too. Characters outside that set still show as boxes.
+GB2312's level-1 common Hanzi and all of its punctuation and symbols, and the
+other CJK punctuation and fullwidth forms the source font has, so common
+Chinese game and file names render with it too. Characters outside that set
+still show as boxes.
 
 Anything a pack lacks shows in English, so a partial translation is still
 usable.
@@ -504,7 +506,8 @@ shows in English.
 
 A pack can also bring a font for a script the menu doesn't cover;
 [`assets/fonts/wenquanyi/README.md`](assets/fonts/wenquanyi/README.md) shows
-how the Chinese pack subsets and names its body and heading fonts.
+how the Chinese pack subsets and names its body and heading fonts (`just
+wenquanyi` cuts them from the pinned source BDFs).
 
 </details>
 

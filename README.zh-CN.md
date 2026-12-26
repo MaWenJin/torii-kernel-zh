@@ -2,7 +2,7 @@
 
 [English README](README.md)
 
-当前预发布版本：**v1.0.0-zh.beta.1** · [下载](https://github.com/MaWenJin/torii-kernel-zh/releases) · [发布说明](CHANGELOG.md)
+当前预发布版本：**v1.0.0-zh.beta.2** · [下载](https://github.com/MaWenJin/torii-kernel-zh/releases) · [发布说明](CHANGELOG.md)
 
 这是 [ErikBavenstrand/torii-kernel](https://github.com/ErikBavenstrand/torii-kernel) 的一个个人 fork，基于上游 v1.0.0（提交 `8a43cdf75247bc1b49cac6afeeb45e0e47ddbf7f`）。本分支主要补全简体中文体验，并修复中文 NOR 游戏名、启动进度条和游戏内菜单的显示问题。
 
@@ -13,7 +13,8 @@
 
 ## 本分支改动
 
-- **简体中文语言包**：新增 `lang/zh-CN.ini`，并提供 WenQuanYi Bitmap Song 的 12px 正文字体与 16px 标题字体子集。字库覆盖界面文本、GB2312 一级常用汉字和 GB2312 符号。
+- **简体中文语言包**：新增 `lang/zh-CN.ini`，并提供 WenQuanYi Bitmap Song 的 12px 正文字体与 16px 标题字体子集。字库覆盖界面文本、GB2312 一级常用汉字、全部 GB2312 符号和字体源文件中的其他中文标点。
+- **中文符号字库修复（v1.0.0-zh.beta.2）**：补全字库子集中遗漏的 92 个 GB2312 符号（包括全角感叹号 `！`、全角数字和字母），并用 U+2014 的字形补上源字体缺少的 U+2015；同时加入源字体已有的其他中文标点与全角符号，避免中文文件名或文本中的这些字符显示为方块。
 - **NOR 中文游戏名修复**：官方 EZ-Flash 内核写入 NOR 列表的文件名使用 CP936/GBK，而 Torii 的 FatFs 和菜单使用 UTF-8。本分支在读取旧 NOR 列表时转换为 UTF-8，并把转换后的列表写回；已经被旧版 Torii 迁移过、但内部仍保留 GBK 字节的列表也会修正。
 - **启动进度条与游戏内菜单修复**：游戏启动会覆盖 PSRAM，原来的语言包字体随之丢失，导致进度条和游戏内菜单中的中文显示为方块。现在启动前会在 RAM 中保留一份只包含启动文案、游戏名和显示名所需字形的小型字体子集；游戏内菜单的 1bpp 预渲染路径也会使用脚本字形。
 - **CP936 映射表压缩**：完整 CP936 映射使用连续的 Unicode 段存储，既保留原有映射，又让内核能够放进 1 MB 内核区。
@@ -60,9 +61,11 @@ just size     # 检查 ROM 与 GBA 内存余量
 just lang
 ```
 
+中文语言包的 WenQuanYi Bitmap Song 子集可用 `just wenquanyi` 从固定 SHA-256 的源 BDF 重新生成。
+
 ## 已知限制
 
-- 中文字库覆盖界面文本、GB2312 一级常用汉字和 GB2312 符号；超出该范围的生僻字仍可能显示为方块。
+- 中文字库覆盖界面文本、GB2312 一级常用汉字、全部 GB2312 符号和字体源文件中的其他中文标点；超出该范围的生僻字仍可能显示为方块。
 - 游戏内菜单中的运行时动态文本（例如自定义金手指名）如果包含启动文案和游戏名之外、且不在启动字体子集中的汉字，仍可能显示为方块。固定菜单项、启动进度条、状态行和当前游戏名已覆盖。
 - 仅支持上游支持的板卡范围；旧版 Revision A（LX9）和蓝色 EZODE-B 不在支持范围内。
 - 本分支的中文构建是本仓库维护者的测试版本，不是 EZ-Flash 官方发布。

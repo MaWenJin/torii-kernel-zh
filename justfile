@@ -421,6 +421,13 @@ font:
 galmuri:
     python3 -I tools/galmuri.py
 
+# Cut the Chinese pack's WenQuanYi Bitmap Song subsets from the pinned
+# larryli/u8g2_wqy BDFs (tools/wenquanyi.py checks their SHA-256; it fetches
+# them into dist/wenquanyi-full)
+[doc("Cut the Chinese pack's WenQuanYi Bitmap Song subsets into assets/fonts/wenquanyi")]
+wenquanyi:
+    python3 -I tools/wenquanyi.py
+
 # Turn lang/en.ini into source/lang_ids.h and source/lang_en.c (committed;
 # tests/lang_test.py checks they match), and every lang/<code>.ini, and the
 # test pseudo-locale, into dist/lang/<code>.lng, and the release's packs into
